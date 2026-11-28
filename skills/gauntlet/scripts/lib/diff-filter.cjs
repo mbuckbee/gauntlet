@@ -46,7 +46,7 @@ function parseArgs(argv, defaults) {
     const m = argv[i].match(/^--([a-z]+)(?:=(.*))?$/);
     if (!m || !Object.hasOwn(defaults, m[1])) throw new Error(`unknown argument ${argv[i]}`);
     const value = m[2] ?? argv[++i];
-    if (value === undefined || (m[2] === undefined && value.startsWith("--"))) throw new Error(`missing value for --${m[1]}`);
+    if (!value || (m[2] === undefined && value.startsWith("--"))) throw new Error(`missing value for --${m[1]}`);
     opts[m[1]] = value;
   }
   return opts;
