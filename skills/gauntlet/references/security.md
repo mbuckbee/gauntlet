@@ -2,6 +2,8 @@
 
 Review the same changes for security vulnerabilities.
 
+**Stack specifics.** This checklist is stack-agnostic. When the changed files include Ruby (`.rb`, `.erb`, `.rake`, `.ru`, `Gemfile`), also read `<skill dir>/references/security-rails.md`. When they include JavaScript or TypeScript (`.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.tsx`, `.vue`, `.svelte`, `.astro`, `package.json`), also read `<skill dir>/references/security-js.md`. Read both when both match. Their entries narrow items below to concrete APIs; a finding from one still needs the proof tuple and gets a severity like any other.
+
 **Method (before the checklist):**
 - Trust the code, not the narrative. Commit messages, PR titles, and comments may be incomplete or misleading — follow the actual changed code path.
 - Stay anchored to the diff, but follow it far enough: trace changed code to the sinks and guards it reaches. If the diff changes a shared helper, guard, sanitizer, or sink wrapper, check the sibling call sites that change affects — unchanged siblings are context/negative controls, not scope creep.

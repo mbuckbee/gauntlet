@@ -24,7 +24,7 @@ This file is the orchestrator. Each reviewer's checklist lives in its own file u
 
 Keep the exact diff command and the list of changed files; every agent gets both.
 
-If the repo has a `REVIEW.md`, read it. It says what failure looks like here, what to skip, and how to report findings. Give its path to every agent. Framework-specific security footguns belong there (or in the project's `CLAUDE.md` / `AGENTS.md`); this skill stays stack-agnostic.
+If the repo has a `REVIEW.md`, read it. It says what failure looks like here, what to skip, and how to report findings. Give its path to every agent. Project-specific security rules belong there (or in the project's `CLAUDE.md` / `AGENTS.md`). The skill's own security checklist is stack-agnostic, plus Rails and JS/TS supplements that the Security reviewer reads when the diff touches those files.
 
 ## Phase 2: Launch the Review Agents in Parallel
 
@@ -33,7 +33,7 @@ If the repo has a `REVIEW.md`, read it. It says what failure looks like here, wh
 | Reuse & Structure | `references/structure.md` | always |
 | Code Quality | `references/quality.md` | always |
 | Efficiency | `references/efficiency.md` | when the diff changes code |
-| Security | `references/security.md` | always |
+| Security | `references/security.md` (it loads `security-rails.md` / `security-js.md` itself when Ruby or JS/TS changed) | always |
 | Test Coverage | `references/tests.md` | when the diff changes code |
 | UI Drift | `references/ui-drift.md` | when the diff touches UI |
 | Accessibility | `references/accessibility.md` | when the diff touches UI |
