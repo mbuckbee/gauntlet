@@ -33,7 +33,7 @@ If the repo has a `REVIEW.md`, read it. It says what failure looks like here, wh
 | Reuse & Structure | `references/structure.md` | always |
 | Code Quality | `references/quality.md` | always |
 | Efficiency | `references/efficiency.md` | when the diff changes code |
-| Security | `references/security.md` (it loads `security-rails.md` / `security-js.md` itself when Ruby or JS/TS changed) | always |
+| Security | `references/security.md` (its stack rule loads `security-rails.md` / `security-js.md` itself) | always |
 | Test Coverage | `references/tests.md` | when the diff changes code |
 | UI Drift | `references/ui-drift.md` | when the diff touches UI |
 | Accessibility | `references/accessibility.md` | when the diff touches UI |
