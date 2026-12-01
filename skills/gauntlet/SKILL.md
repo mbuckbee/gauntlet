@@ -24,7 +24,7 @@ This file is the orchestrator. Each reviewer's checklist lives in its own file u
 
 Keep the exact diff command and the list of changed files; every agent gets both.
 
-If the repo has a `REVIEW.md`, read it. It says what failure looks like here, what to skip, and how to report findings. Give its path to every agent. Project-specific security rules belong there (or in the project's `CLAUDE.md` / `AGENTS.md`). The skill's own security checklist is stack-agnostic, plus Rails and JS/TS supplements that the Security reviewer reads when the diff touches those files.
+If the repo has a `REVIEW.md`, read it. It says what failure looks like here, what to skip, and how to report findings. Give its path to every agent. Project-specific security rules belong there (or in the project's `CLAUDE.md` / `AGENTS.md`).
 
 ## Phase 2: Launch the Review Agents in Parallel
 

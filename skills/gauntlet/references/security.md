@@ -2,7 +2,7 @@
 
 Review the same changes for security vulnerabilities.
 
-**Stack specifics.** This checklist is stack-agnostic. When the changed files include Ruby (`.rb`, `.erb`, `.rake`, `.ru`, `Gemfile`), also read `<skill dir>/references/security-rails.md`. When they include JavaScript or TypeScript (`.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.tsx`, `.vue`, `.svelte`, `.astro`, `package.json`), also read `<skill dir>/references/security-js.md`. Read both when both match. Their entries narrow items below to concrete APIs; a finding from one still needs the proof tuple and gets a severity like any other.
+**Stack specifics.** This checklist is stack-agnostic. When the changed files include Ruby or Rails files (`.rb`, `.erb`, `.haml`, `.slim`, `.jbuilder`, `.builder`, `.rake`, `.ru`, `.gemspec`, `Gemfile`, `Gemfile.lock`, `Rakefile`, or anything under `config/`), also read `<skill dir>/references/security-rails.md`. When they include JavaScript or TypeScript files (`.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts`, `.tsx`, `.vue`, `.svelte`, `.astro`, `.ejs`, `.hbs`, `.pug`, `.html`, `package.json`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `.npmrc`), also read `<skill dir>/references/security-js.md`. A CI workflow change in a repo with a `package.json` or `Gemfile` loads the matching file too. Read both when both match. Their entries narrow items below to concrete APIs; a finding from one still needs the proof tuple and gets a severity like any other.
 
 **Method (before the checklist):**
 - Trust the code, not the narrative. Commit messages, PR titles, and comments may be incomplete or misleading — follow the actual changed code path.
