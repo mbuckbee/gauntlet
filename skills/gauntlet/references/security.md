@@ -2,6 +2,8 @@
 
 Review the same changes for security vulnerabilities.
 
+**Stack specifics.** This checklist is stack-agnostic. When the changed files include Ruby or Rails files (`.rb`, `.erb`, `.haml`, `.slim`, `.jbuilder`, `.builder`, `.rake`, `.ru`, `.gemspec`, `Gemfile`, `Gemfile.lock`, `Rakefile`, or anything under `config/` in a repo with a `Gemfile`), also read `<skill dir>/references/security-rails.md`. When they include JavaScript or TypeScript files (`.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.mts`, `.cts`, `.tsx`, `.vue`, `.svelte`, `.astro`, `.ejs`, `.hbs`, `.pug`, `.html`, `package.json`, `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`, `bun.lockb`, `.npmrc`, `.yarnrc.yml`), also read `<skill dir>/references/security-js.md`. A CI workflow change in a repo with a `package.json` or `Gemfile` loads the matching file too. Read both when both match. Their entries narrow items below to concrete APIs; a finding from one still needs the proof tuple and gets a severity like any other.
+
 **Method (before the checklist):**
 - Trust the code, not the narrative. Commit messages, PR titles, and comments may be incomplete or misleading — follow the actual changed code path.
 - Stay anchored to the diff, but follow it far enough: trace changed code to the sinks and guards it reaches. If the diff changes a shared helper, guard, sanitizer, or sink wrapper, check the sibling call sites that change affects — unchanged siblings are context/negative controls, not scope creep.

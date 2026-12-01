@@ -37,7 +37,7 @@ Things it caught before merge:
 | Reuse & Structure | always | [structure.md](skills/gauntlet/references/structure.md) |
 | Code Quality | always | [quality.md](skills/gauntlet/references/quality.md) |
 | Efficiency | when the diff changes code | [efficiency.md](skills/gauntlet/references/efficiency.md) |
-| Security | always | [security.md](skills/gauntlet/references/security.md) |
+| Security | always | [security.md](skills/gauntlet/references/security.md), plus [security-rails.md](skills/gauntlet/references/security-rails.md) and [security-js.md](skills/gauntlet/references/security-js.md) when its stack rule matches the changed files |
 | Test Coverage | when the diff changes code | [tests.md](skills/gauntlet/references/tests.md) |
 | UI Drift | when the diff touches UI | [ui-drift.md](skills/gauntlet/references/ui-drift.md) |
 | Accessibility | when the diff touches UI | [accessibility.md](skills/gauntlet/references/accessibility.md) |
