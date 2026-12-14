@@ -1,16 +1,37 @@
-# gauntlet
+# Gauntlet
 
-A code-review skill for [Claude Code](https://claude.com/claude-code). It runs parallel reviewers over your diff, has a second agent try to refute every serious finding, and fixes the ones that hold up.
+Gauntlet is a code review skill for [Claude Code](https://claude.com/claude-code). It runs reviewers in parallel on your diff, asks a second agent to challenge serious findings and fixes the ones that hold up. When it can reproduce a bug locally, it leaves a regression test in your branch.
 
-## Why use gauntlet
+In one PR, a dashboard card never turned red when CI failed. Gauntlet traced it to a CSS class that overrode the error style.
 
-Code written with an agent arrives faster than anyone can read it closely.
+[Install Gauntlet](#install) · [Choose reviewers](#use) · [See the security repair preview](#security-repair-preview)
 
-Gauntlet reads it before it merges. Separate reviewers check the diff for bugs, security holes, missing tests and UI problems. Gauntlet then fixes what they find and writes the missing tests in the same PR. What reaches you is a short list of the decisions that need a person.
+## How a review works
 
-The numbers below come from an audit of 131 pull requests that gauntlet reviewed across 12 repositories.
+1. Gauntlet reads the diff and your repository's `REVIEW.md`, if present. Each reviewer gets the changed files and its own checklist, without the conversation that led to the change.
+2. A fresh agent tries to disprove each Important finding and each confirmed security finding rated Medium or higher. It checks whether a real caller can trigger the problem and whether an existing safeguard already handles it.
+3. Where a local test is practical, Gauntlet runs it before changing the code. If the test fails for the reported reason, Gauntlet applies the fix, reruns the test and keeps it. If the test already passes, Gauntlet checks the evidence again before setting the finding aside.
+4. You get three lists. **Fixed** covers changes made in the branch. **Needs a decision** covers choices like adding a permission or dependency. **Couldn't verify** names gaps such as a page the reviewer couldn't render.
 
-| | |
+Gauntlet edits your working tree. It can fix pre-existing defects in files you changed. You decide what to commit and merge.
+
+### Security checks by stack
+
+The security reviewer loads [28 Rails checks](skills/gauntlet/references/security-rails.md) for Ruby and Rails changes and [23 JavaScript and TypeScript checks](skills/gauntlet/references/security-js.md) for JS and TS changes. A change that touches both stacks gets both lists.
+
+For example, a Next.js page may check who can see a form. The reviewer also checks who can submit the action behind it. A confirmed finding needs evidence of who controls the input, which safeguard falls short and what harm follows.
+
+### Property tests
+
+Suppose a dashboard shows the total for all matching invoices above a paginated table. Changing the page size from 10 to 50 should leave that total alone. A test with only three invoices could pass even if the code sums just the first page.
+
+Gauntlet's [test reviewer](skills/gauntlet/references/tests.md) looks for rules like this in risky code. Gauntlet tests them across generated inputs, reduces failures to small examples and checks the rule against the intended behavior. It uses the project's property testing library or a repeatable loop in the existing test framework.
+
+## Results from 131 pull requests
+
+The audit covered 12 repositories. It predates the security repair preview.
+
+| Measure | Result |
 |---|---|
 | Real defects caught | 54, of which 34 were likely to cause harm within a month |
 | Findings reported | 193 Important, 328 Nit and 41 Pre-existing, with at least 253 fixed in the same PR |
@@ -18,19 +39,13 @@ The numbers below come from an audit of 131 pull requests that gauntlet reviewed
 | False positives | 1 in a graded sample of 69 findings |
 | Escapes | 9 defects in reviewed code needed a follow-up fix |
 
-Things it caught before merge:
+### Other bugs caught before merge
 
 - A certificate-expiry alert that checked only part of each wildcard domain, so real outages would have gone unalerted.
-- A dashboard card for failing CI that never turned red, because one CSS class overrode another.
 - A staff login that looped until the browser gave up with "too many redirects".
 - An admin endpoint that was exempt from CSRF protection. The hole was older than the PR, and the review still found it.
 
-## What it does
-
-1. Works out the diff: a range you pass, or the branch's commits plus uncommitted changes.
-2. Launches one fresh agent per reviewer. Each grades its findings Important (would hurt in production) or Nit. Each reads only its own checklist and the diff. It doesn't see the conversation, so the author's reasoning can't sway it.
-3. Sends every Important finding, and every confirmed Medium+ security finding, to a second agent whose job is to refute it. Findings it disproves are dropped, and overstated ones are downgraded. For a finding it can't disprove, it writes a test that should fail.
-4. Runs each of those tests to watch the bug fail, fixes it, and keeps the test. It then writes and runs the property tests the test reviewer specified, so a failing property becomes a confirmed bug or, once a fresh refuter agrees the behavior is intended, a corrected property. A failing security property it can't settle goes under Needs a decision. It also fixes the Nits, proves every other new test can fail, and returns three lists: **Fixed**, **Needs a decision**, **Couldn't verify**.
+## Reviewers
 
 | Reviewer | Runs | Checklist |
 |---|---|---|
@@ -46,7 +61,7 @@ A diff that changes only documentation (Markdown, plain text, images) skips Effi
 
 ## Install
 
-As a plugin:
+Run these commands in Claude Code to install the plugin.
 
 ```
 /plugin marketplace add mbuckbee/gauntlet
@@ -55,25 +70,53 @@ As a plugin:
 
 The skill is then `/gauntlet:gauntlet`.
 
-Or as a personal skill, which gives you plain `/gauntlet`:
+For the shorter `/gauntlet` command, install the personal skill in your shell.
 
 ```bash
+mkdir -p ~/src ~/.claude/skills
 git clone https://github.com/mbuckbee/gauntlet ~/src/gauntlet
 ln -s ~/src/gauntlet/skills/gauntlet ~/.claude/skills/gauntlet
 ```
 
 ## Use
 
-```
-/gauntlet                       # every reviewer, branch commits + uncommitted changes
-/gauntlet origin/main...HEAD    # a specific range
-/gauntlet security tests        # only the named reviewers
-/gauntlet dead-code             # only the dead-code check
+These examples use the plugin. For a personal install, replace `/gauntlet:gauntlet` with `/gauntlet`.
+
+```text
+/gauntlet:gauntlet                       # branch commits and uncommitted changes
+/gauntlet:gauntlet origin/main...HEAD    # committed changes on this branch
+/gauntlet:gauntlet security tests        # security and test coverage only
+/gauntlet:gauntlet dead-code             # dead-code check only
 ```
 
-Reviewer names: `structure`, `quality`, `efficiency`, `security`, `tests`, `ui-drift`, `accessibility`.
+You can combine a range with any of `structure`, `quality`, `efficiency`, `security`, `tests`, `ui-drift` and `accessibility`.
 
-If the repo has a `REVIEW.md`, gauntlet reads it and hands it to every reviewer. Use it to say what failure looks like in that codebase and what to skip.
+### Give reviewers project context
+
+Create a `REVIEW.md` at the repository root. Describe failures a user would notice, what should still work and which files reviewers can skip. For example, a billing app might include this pair of rules.
+
+```markdown
+## What failure looks like here
+- A customer can read an invoice belonging to another account.
+
+## What must keep working
+- The invoice owner can still download the PDF after the invoice is paid.
+```
+
+## Security repair preview
+
+**In development for 1.1.** The public 1.0.4 plugin does not include `verify-security-fix` yet.
+
+A fix that blocks every invoice download would pass the first rule above. The second rule catches the regression. Inspired by [Trail of Bits' patching playbook](https://blog.trailofbits.com/2026/12/08/a-patching-playbook-built-from-500-merged-fixes/), the preview pairs two tests for each locally testable security fix.
+
+| Test | Before the fix | After the fix |
+|---|---|---|
+| Another account is denied access | Fails for the reported reason | Passes |
+| The owner can download the paid invoice | Passes | Passes |
+
+For Medium, High and Critical repairs, a fresh agent checks the change and reruns both tests on isolated copies. If the original state is missing or the tests cannot run, the verification stays inconclusive.
+
+The preview also supports findings from other reviewers. Give `verify-security-fix` the finding, severity, required behavior and legitimate use before editing. To check an existing repair without changing it, provide the exact pre-fix revision or snapshot, the candidate and the tests.
 
 ## Setup
 
