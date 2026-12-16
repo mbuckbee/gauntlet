@@ -6,7 +6,7 @@
     {
       "name": "gauntlet",
       "source": "./",
-      "description": "Code review that fixes what it finds: parallel reviewers for structure, quality, efficiency, security, tests, UI drift and accessibility."
+      "description": "Parallel code review that verifies findings and applies proportionate repairs for structure, quality, efficiency, security, tests, UI drift and accessibility."
     }
   ]
 }

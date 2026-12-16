@@ -1,7 +1,7 @@
 {
   "name": "gauntlet",
-  "version": "1.0.4",
-  "description": "Code review that fixes what it finds: parallel reviewers for structure, quality, efficiency, security, tests, UI drift and accessibility.",
+  "version": "1.2.0",
+  "description": "Parallel code review that verifies findings and applies proportionate repairs for structure, quality, efficiency, security, tests, UI drift and accessibility.",
   "author": { "name": "Michael Buckbee" },
   "repository": "https://github.com/mbuckbee/gauntlet",
   "license": "MIT"

@@ -16,6 +16,7 @@ Review the same changes for security vulnerabilities.
 
 **Verdicts (every candidate gets exactly one):**
 - `confirmed`: the proof tuple is complete from source or a local check. Gets a severity.
+  State the security requirement and the closest legitimate behavior that should survive a repair. Use the repository's optional `What must keep working` section in `REVIEW.md`, supported callers or existing tests. Cite the evidence for that behavior or identify what is unknown.
 - `needs_validation`: the tuple is complete except for one decisive fact the repo can't show (hosting or deployment protection, proxy or CDN behavior, IdP policy, branch protection, provider settings, production env). Name the exact missing fact and how the owner can observe it. No severity, no guessing either way, and never probe production to settle it. This is not a parking place for speculation.
 - Rejected: the source disproves it. Don't report it.
 

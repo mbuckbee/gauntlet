@@ -34,6 +34,6 @@ Diff mode mostly avoids these, since a standing false positive is in the base to
 
 ## Fixing
 
-- **In a gauntlet run:** a confirmed candidate is a contained fix (Reuse & Structure rung 15): delete the definition, and the package or gem when the tool reports it unused. Re-run the script; it should report 0.
+- **In a Gauntlet review**, send confirmed orphans to the coordinator as contained findings (Reuse & Structure rung 15). Only the coordinator may remove selected definitions and their verified unused dependencies. After repairs, rerun the script and account for remaining candidates.
 - **In `--full` sweeps:** batch deletions by area, one PR per area, each with the grep evidence. Don't sweep in a feature PR.
 - If a candidate is a real false positive that will recur, fix the tool's view rather than ignoring it: knip `entry`/`ignore` in `knip.json`. Spoom has no project config here, so leave its false positives to diff mode.

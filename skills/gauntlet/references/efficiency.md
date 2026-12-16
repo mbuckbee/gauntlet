@@ -1,6 +1,6 @@
 # Efficiency Review
 
-Review the same changes for efficiency:
+For each finding, show the workload and the work saved. A call count or growth pattern from the source is enough when the cost is clear. Check existing batching and caching, and verify that ordering, concurrency limits and side effects allow the proposed change. Report a demonstrated bottleneck even if the remedy is uncertain.
 
 1. **Unnecessary work**: redundant computations, repeated file reads, duplicate network/API calls, N+1 patterns
 2. **Missed concurrency**: independent operations run sequentially when they could run in parallel

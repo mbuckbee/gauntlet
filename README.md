@@ -1,6 +1,6 @@
 # Gauntlet
 
-Gauntlet is a code review skill for [Claude Code](https://claude.com/claude-code). It runs reviewers in parallel on your diff, asks a second agent to challenge serious findings and fixes the ones that hold up. When it can reproduce a bug locally, it leaves a regression test in your branch.
+Gauntlet is a code review skill for [Claude Code](https://claude.com/claude-code). It runs reviewers in parallel on your diff, asks a second agent to challenge serious findings and weighs each proposed repair against its benefits and risks. When it can reproduce a bug locally, it reuses or adds a regression test.
 
 In one PR, a dashboard card never turned red when CI failed. Gauntlet traced it to a CSS class that overrode the error style.
 
@@ -10,10 +10,27 @@ In one PR, a dashboard card never turned red when CI failed. Gauntlet traced it 
 
 1. Gauntlet reads the diff and your repository's `REVIEW.md`, if present. Each reviewer gets the changed files and its own checklist, without the conversation that led to the change.
 2. A fresh agent tries to disprove each Important finding and each confirmed security finding rated Medium or higher. It checks whether a real caller can trigger the problem and whether an existing safeguard already handles it.
-3. Where a local test is practical, Gauntlet runs it before changing the code. If the test fails for the reported reason, Gauntlet applies the fix, reruns the test and keeps it. If the test already passes, Gauntlet checks the evidence again before setting the finding aside.
-4. You get three lists. **Fixed** covers changes made in the branch. **Needs a decision** covers choices like adding a permission or dependency. **Couldn't verify** names gaps such as a page the reviewer couldn't render.
+3. The coordinator checks every remaining finding, including minor ones. It traces the failure, checks existing protections, considers the smallest adequate change and looks for relevant team decisions.
+4. For a selected bug fix, Gauntlet runs a reproduction where practical. It checks for failure before the repair and success afterward. If the test already passes, Gauntlet reports the gap and leaves the code alone.
+5. You get three lists. **Fixed** includes actual repairs and a separate tally of review decisions. **Needs a decision** covers unresolved risks and choices such as adding a permission. **Couldn't verify** names missing evidence such as a page the reviewer couldn't render.
 
 Gauntlet edits your working tree. It can fix pre-existing defects in files you changed. You decide what to commit and merge.
+
+### How Gauntlet decides what to fix
+
+Suppose a reviewer asks for a retry loop in a worker. If the queue already retries failed jobs, a second loop could multiply deliveries. Gauntlet declines the suggestion. If the worker started reporting success after a failed delivery, Gauntlet fixes that failure path so the queue can retry.
+
+The [repair decision](skills/gauntlet/references/repair-decision.md) also applies to test requests. An existing integration test may already catch the regression. A missing invariant across many inputs may still deserve a property test.
+
+Before a third attempt to repair the same mechanism, Gauntlet reconsiders the approach. If a safe fix depends on a product or architecture choice, it reports the unresolved issue. Confirmed security findings and demonstrated serious harm always require a repair or an explicit decision.
+
+See the [repair evaluation](evals/repair-decisions/README.md) for cases you can use to compare versions.
+
+### Measuring additional security coverage
+
+Run Gauntlet alongside the general and dedicated security reviewers. Give all three the same original diff and keep their reports independent. A separate scorer groups reports of the same issue, including cases where one reviewer described it as a correctness bug. A shared catch counts once in the combined total.
+
+The [coverage scorer](evals/security-coverage.md) reports confirmed issues added by Gauntlet, found by both review paths, and found only by the other reviewers. It also breaks them down by severity and whether this PR introduced the problem. Post-fix checks still matter for verifying repairs and spotting regressions. They see a different stage of the code and stay outside the original comparison.
 
 ### Security checks by stack
 
@@ -93,7 +110,7 @@ You can combine a range with any of `structure`, `quality`, `efficiency`, `secur
 
 ### Give reviewers project context
 
-Create a `REVIEW.md` at the repository root. Describe failures a user would notice, what should still work and which files reviewers can skip. For example, a billing app might include this pair of rules.
+Create a `REVIEW.md` at the repository root. Describe failures a user would notice, what should still work and which files reviewers can skip. A billing app might include the following rules.
 
 ```markdown
 ## What failure looks like here
@@ -101,11 +118,16 @@ Create a `REVIEW.md` at the repository root. Describe failures a user would noti
 
 ## What must keep working
 - The invoice owner can still download the PDF after the invoice is paid.
+
+## Intentional trade-offs
+- Dashboard estimates may lag by five minutes. Final invoices must use exact totals.
 ```
+
+The trade-offs section is optional. You can also supply resolved review threads when running Gauntlet. The coordinator checks whether a prior decision still applies after independent review. In this example, a new invoice calculator that uses the dashboard estimate would reopen the issue.
 
 ## Security repair preview
 
-**In development for 1.1.** The public 1.0.4 plugin does not include `verify-security-fix` yet.
+Gauntlet 1.2 includes the `verify-security-fix` workflow introduced in the 1.1 preview.
 
 A fix that blocks every invoice download would pass the first rule above. The second rule catches the regression. Inspired by [Trail of Bits' patching playbook](https://blog.trailofbits.com/2026/12/08/a-patching-playbook-built-from-500-merged-fixes/), the preview pairs two tests for each locally testable security fix.
 
@@ -163,6 +185,7 @@ Without it, the Accessibility reviewer does its static pass and lists what it co
 
 ## Credits
 
+- The repair decision draws on [Evil Martians’ four questions for AI review findings](https://evilmartians.com/chronicles/4-questions-to-ask-before-fixing-an-ai-reviewers-findings-and-the-humanness-of-saying-no).
 - The UI drift checks are a framework-agnostic port of the static detectors in [meticulous/guardrails](https://github.com/meticulous/guardrails) (MIT), which the Rails lint script also runs directly.
 - The structure checks fold in ideas from the `thermo-nuclear-code-quality-review` skill in pstack (MIT).
 
